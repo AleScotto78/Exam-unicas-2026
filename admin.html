@@ -1,828 +1,167 @@
+<!-- admin.html — Dashboard admin con protezione SHA-256 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin — Quiz Monitor UniCassino</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Quiz UniCassino</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f1117;
-      color: #e0e0e0;
-      min-height: 100vh;
-    }
-
-    /* LOGIN */
-    #login-screen {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    #login-card {
-      background: #1a1d27;
-      border: 1px solid #2a2d3a;
-      border-radius: 12px;
-      padding: 40px;
-      width: 340px;
-      text-align: center;
-    }
-
-    #login-card h2 {
-      color: #fff;
-      margin-bottom: 6px;
-      font-size: 20px;
-    }
-
-    #login-card p {
-      color: #888;
-      font-size: 13px;
-      margin-bottom: 24px;
-    }
-
-    #login-card input {
-      width: 100%;
-      padding: 10px 14px;
-      background: #0f1117;
-      border: 1px solid #2a2d3a;
-      border-radius: 8px;
-      color: #fff;
-      font-size: 15px;
-      margin-bottom: 14px;
-      text-align: center;
-      letter-spacing: 3px;
-    }
-
-    #login-card input:focus { outline: none; border-color: #4f7af8; }
-
-    #login-btn {
-      width: 100%;
-      padding: 11px;
-      background: #4f7af8;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    #login-btn:hover { background: #3a63e0; }
-    #login-error { color: #e05555; font-size: 13px; margin-top: 10px; }
-
-    /* DASHBOARD */
-    #dashboard { display: none; }
-
-    header {
-      background: #1a1d27;
-      border-bottom: 1px solid #2a2d3a;
-      padding: 16px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    header h1 { font-size: 17px; color: #fff; font-weight: 600; }
-    header span { font-size: 13px; color: #888; }
-
-    #refresh-btn {
-      background: #4f7af8;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 16px;
-      font-size: 13px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    #refresh-btn:hover { background: #3a63e0; }
-
-    #clean-btn {
-      background: #3d1515;
-      color: #e05555;
-      border: 1px solid #e05555;
-      border-radius: 6px;
-      padding: 7px 16px;
-      font-size: 13px;
-      cursor: pointer;
-      font-weight: 600;
-      margin-left: 8px;
-    }
-
-    #clean-btn:hover { background: #c0392b; color: white; }
-
-    /* MODAL CONFERMA CLEAN */
-    #clean-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #clean-card {
-      background: #1a1d27;
-      border: 1px solid #e05555;
-      border-radius: 12px;
-      padding: 32px;
-      max-width: 400px;
-      width: 90%;
-      text-align: center;
-    }
-
-    #clean-card h3 { color: #e05555; font-size: 20px; margin-bottom: 10px; }
-    #clean-card p  { color: #aaa; font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
-
-    .clean-btn-row { display: flex; gap: 12px; justify-content: center; }
-
-    #clean-confirm {
-      background: #c0392b;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 28px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #clean-confirm:hover { background: #e05555; }
-
-    #clean-cancel {
-      background: #2a2d3a;
-      color: #aaa;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 28px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    #clean-cancel:hover { background: #3a3d4a; color: #fff; }
-
-    #clean-progress {
-      display: none;
-      color: #e05555;
-      font-size: 13px;
-      margin-top: 12px;
-    }
-
-    /* CARDS STATISTICHE */
-    .stats-row {
-      display: flex;
-      gap: 16px;
-      padding: 24px 28px 0;
-      flex-wrap: wrap;
-    }
-
-    .stat-card {
-      background: #1a1d27;
-      border: 1px solid #2a2d3a;
-      border-radius: 10px;
-      padding: 18px 24px;
-      flex: 1;
-      min-width: 160px;
-    }
-
-    .stat-card .label { font-size: 12px; color: #888; margin-bottom: 6px; }
-    .stat-card .value { font-size: 28px; font-weight: 700; color: #fff; }
-    .stat-card.danger .value { color: #e05555; }
-    .stat-card.warning .value { color: #f0a500; }
-    .stat-card.ok .value { color: #3dca7a; }
-
-    /* TABELLA */
-    .table-container {
-      padding: 24px 28px;
-      overflow-x: auto;
-    }
-
-    .table-container h2 {
-      font-size: 15px;
-      color: #fff;
-      margin-bottom: 16px;
-      font-weight: 600;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    thead th {
-      background: #1a1d27;
-      color: #888;
-      padding: 10px 14px;
-      text-align: left;
-      font-weight: 600;
-      border-bottom: 1px solid #2a2d3a;
-      white-space: nowrap;
-    }
-
-    tbody tr {
-      border-bottom: 1px solid #1e2130;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    tbody tr:hover { background: #1e2232; }
-
-    tbody td {
-      padding: 11px 14px;
-      vertical-align: middle;
-    }
-
-    .matricola-cell { font-weight: 700; color: #fff; font-family: monospace; font-size: 14px; }
-
-    /* Badge rischio */
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .badge-alto    { background: #3d1515; color: #e05555; }
-    .badge-medio   { background: #3d2e00; color: #f0a500; }
-    .badge-basso   { background: #0d2e1a; color: #3dca7a; }
-
-    /* Barra rischio */
-    .risk-bar-bg {
-      background: #2a2d3a;
-      border-radius: 4px;
-      height: 6px;
-      width: 100px;
-      overflow: hidden;
-    }
-
-    .risk-bar-fill {
-      height: 100%;
-      border-radius: 4px;
-      transition: width 0.4s;
-    }
-
-    /* DETTAGLIO STUDENTE */
-    #detail-panel {
-      display: none;
-      position: fixed;
-      top: 0; right: 0; bottom: 0;
-      width: 420px;
-      background: #1a1d27;
-      border-left: 1px solid #2a2d3a;
-      overflow-y: auto;
-      z-index: 200;
-      padding: 24px;
-    }
-
-    #detail-panel h3 { color: #fff; font-size: 16px; margin-bottom: 4px; }
-    #detail-panel .sub { color: #888; font-size: 12px; margin-bottom: 20px; }
-
-    #close-detail {
-      position: absolute;
-      top: 20px; right: 20px;
-      background: none;
-      border: none;
-      color: #888;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    .event-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #22253a;
-    }
-
-    .event-time {
-      font-family: monospace;
-      font-size: 11px;
-      color: #888;
-      min-width: 50px;
-      padding-top: 2px;
-    }
-
-    .event-type {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
-
-    .et-cambio_tab    { background: #3d1515; color: #e05555; }
-    .et-incolla       { background: #3d2000; color: #f07000; }
-    .et-devtools      { background: #2a1a3d; color: #a855f7; }
-    .et-scorciatoia   { background: #2a1a3d; color: #a855f7; }
-    .et-tasto_destro  { background: #1a2a3d; color: #4f7af8; }
-    .et-ping          { background: #1a2a1a; color: #3dca7a; }
-    .et-default       { background: #2a2d3a; color: #888; }
-
-    .event-detail { font-size: 11px; color: #888; margin-top: 2px; }
-
-    #loading {
-      text-align: center;
-      padding: 60px;
-      color: #888;
-      font-size: 14px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 60px;
-      color: #555;
-      font-size: 14px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0f172a;
+           color: #e2e8f0; padding: 1.5rem; }
+    h1 { font-size: 1.3rem; margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th { text-align: left; padding: .6rem .75rem; background: #1e293b;
+         border-bottom: 2px solid #334155; color: #94a3b8; }
+    td { padding: .55rem .75rem; border-bottom: 1px solid #1e293b; }
+    tr:hover td { background: #111827; }
+    .fraud-0   { color: #4ade80; }
+    .fraud-low { color: #fbbf24; }
+    .fraud-high{ color: #f87171; }
+    .badge { display: inline-block; padding: .15rem .45rem; border-radius: 999px;
+             font-size: .72rem; font-weight: 600; }
+    .badge-ok   { background: #064e3b; color: #34d399; }
+    .badge-auto { background: #7c2d12; color: #fb923c; }
+    .badge-no   { background: #1e293b; color: #94a3b8; }
+    #auth-overlay { position: fixed; inset: 0; background: #0f172a; z-index: 999;
+                    display: flex; align-items: center; justify-content: center;
+                    flex-direction: column; gap: 1rem; }
+    #auth-overlay input  { padding: .65rem 1rem; background: #1e293b; border: 1px solid #334155;
+                           border-radius: 8px; color: #e2e8f0; font-size: 1rem; width: 260px; }
+    #auth-overlay button { padding: .65rem 2rem; background: #3b82f6; border: none;
+                           border-radius: 8px; color: #fff; font-size: .95rem; cursor: pointer; }
+    #auth-error { color: #f87171; font-size: .85rem; min-height: 1.2em; }
+    #stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .stat { background: #1e293b; border-radius: 10px; padding: .75rem 1.25rem; min-width: 120px; }
+    .stat-label { font-size: .75rem; color: #94a3b8; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: .15rem; }
+    #delete-btn { margin-left: auto; display: block; padding: .5rem 1.2rem;
+                  background: #7f1d1d; border: none; border-radius: 8px;
+                  color: #fca5a5; font-size: .82rem; cursor: pointer; margin-bottom: 1rem; }
+    #delete-btn:hover { background: #991b1b; }
+    .token-cell { font-family: monospace; font-size: .72rem; color: #64748b;
+                  max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
 
-<!-- SCHERMATA LOGIN -->
-<div id="login-screen">
-  <div id="login-card">
-    <h2>🔒 Admin Dashboard</h2>
-    <p>Quiz Monitor — UniCassino CyberChallenge</p>
-    <input type="password" id="pwd-input" placeholder="Password" onkeydown="if(event.key==='Enter') login()" />
-    <button id="login-btn" onclick="login()">Login</button>
-    <div id="login-error"></div>
-  </div>
-</div>
-
-<!-- DASHBOARD PRINCIPALE -->
-<div id="dashboard">
-  <header>
-    <div>
-      <h1>📊 Quiz Monitoring Dashboard</h1>
-      <span id="last-update">Loading...</span>
-    </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button id="refresh-btn" onclick="caricaDati()">↻ Refresh</button>
-      <button id="clean-btn" onclick="mostraClean()">🗑 Clean Session</button>
-    </div>
-  </header>
-
-  <!-- MODAL CONFERMA CLEAN -->
-  <div id="clean-modal">
-    <div id="clean-card">
-      <h3>🗑 Clean Session Data</h3>
-      <p>
-        This will <strong>permanently delete</strong> all monitoring data<br>
-        for the current exam session from Firebase.<br><br>
-        This action <strong>cannot be undone</strong>.<br>
-        Make sure you have already exported the data to Google Sheets.
-      </p>
-      <div class="clean-btn-row">
-        <button id="clean-cancel" onclick="nascondiClean()">Cancel</button>
-        <button id="clean-confirm" onclick="eseguiClean()">🗑 Delete All Data</button>
-      </div>
-      <div id="clean-progress">Deleting data from Firebase...</div>
-    </div>
+  <!-- Auth overlay -->
+  <div id="auth-overlay">
+    <h2>🔒 Admin Access</h2>
+    <input type="password" id="pwd-input" placeholder="Password"
+           onkeydown="if(event.key==='Enter') checkAuth()" autofocus>
+    <button onclick="checkAuth()">Accedi</button>
+    <p id="auth-error"></p>
   </div>
 
-  <!-- Statistiche generali -->
-  <div class="stats-row">
-    <div class="stat-card">
-      <div class="label">Total students</div>
-      <div class="value" id="stat-totali">—</div>
-    </div>
-    <div class="stat-card danger">
-      <div class="label">HIGH risk</div>
-      <div class="value" id="stat-alto">—</div>
-    </div>
-    <div class="stat-card warning">
-      <div class="label">MEDIUM risk</div>
-      <div class="value" id="stat-medio">—</div>
-    </div>
-    <div class="stat-card ok">
-      <div class="label">LOW risk</div>
-      <div class="value" id="stat-basso">—</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Total pastes</div>
-      <div class="value" id="stat-incolla">—</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Total tab switches</div>
-      <div class="value" id="stat-tabs">—</div>
-    </div>
-  </div>
+  <h1>📊 Dashboard Admin</h1>
+  <div id="stats"></div>
+  <button id="delete-btn" onclick="confirmDeleteAll()">🗑 Elimina tutti i dati</button>
+  <table>
+    <thead><tr>
+      <th>#</th><th>Token</th><th>Inizio</th><th>Consegna</th><th>Frodi</th><th>Stato</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
 
-  <!-- Tabella studenti -->
-  <div class="table-container">
-    <h2>Monitored students</h2>
-    <div id="loading">Loading Firebase data...</div>
-    <table id="students-table" style="display:none;">
-      <thead>
-        <tr>
-          <th>Student ID</th>
-          <th>Risk index</th>
-          <th>Level</th>
-          <th>Device</th>
-          <th>App switches</th>
-          <th>Time away</th>
-          <th>Max away</th>
-          <th>Paste</th>
-          <th>Touch 👆</th>
-          <th>Student ID ⚠️</th>
-          <th>Duration</th>
-          <th>Tempo ⏱</th>
-          <th>Detail</th>
-        </tr>
-      </thead>
-      <tbody id="table-body"></tbody>
-    </table>
-    <div id="empty-state" class="empty-state" style="display:none;">
-      No data yet. Wait for students to complete the quiz.
-    </div>
-  </div>
-</div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
-<!-- PANNELLO DETTAGLIO STUDENTE -->
-<div id="detail-panel">
-  <button id="close-detail" onclick="chiudiDetail()">✕</button>
-  <h3 id="detail-title">Student ID</h3>
-  <div class="sub" id="detail-sub"></div>
-  <div id="detail-events"></div>
-</div>
+  <script>
+    // ─── HASH DELLA PASSWORD ADMIN ────────────────────────────────────
+    // Per generare l'hash: apri questa pagina, in console esegui:
+    //   sha256("latuapassword").then(console.log)
+    // Poi incolla il risultato qui sotto.
+    const ADMIN_HASH = "SOSTITUISCI_CON_IL_TUO_HASH_SHA256";
 
-<!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
-
-<script>
-  // =====================
-  // PASSWORD ADMIN
-  // =====================
-  const ADMIN_PASSWORD = "unicassino2025"; // <-- cambia questa password!
-
-  function login() {
-    const pwd = document.getElementById('pwd-input').value;
-    if (pwd === ADMIN_PASSWORD) {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('dashboard').style.display = 'block';
-      caricaDati();
-    } else {
-      document.getElementById('login-error').textContent = '❌ Wrong password';
-    }
-  }
-
-  // =====================
-  // PESI EVENTI (indice rischio)
-  // =====================
-  const PESI = {
-    app_switch:           15,  // mobile: switch app
-    cambio_tab:           15,  // desktop: cambio scheda
-    incolla:              30,  // copia-incolla
-    devtools:             25,  // desktop: devtools
-    scorciatoia_sospetta: 20,  // desktop: F12 ecc.
-    touch_sospetto:       20,  // mobile: gesture anomala
-    tasto_destro:          3,
-    finestra_blur:         5,
-    finestra_ridotta:     10,
-  };
-
-  // =====================
-  // CARICA DATI DA FIREBASE
-  // =====================
-  function caricaDati() {
-    document.getElementById('loading').style.display = 'block';
-    document.getElementById('students-table').style.display = 'none';
-    document.getElementById('empty-state').style.display = 'none';
-
-    firebase.database().ref('sessioni').once('value', function(snapshot) {
-      const data = snapshot.val();
-      document.getElementById('loading').style.display = 'none';
-
-      if (!data) {
-        document.getElementById('empty-state').style.display = 'block';
-        aggiornaStatistiche([]);
-        return;
-      }
-
-      // Raggruppa sessioni per matricola (prendi la più recente)
-      const perMatricola = {};
-      for (const [sessionId, sessione] of Object.entries(data)) {
-        const matricola = sessionId.split('_')[0];
-        const ts = parseInt(sessionId.split('_')[1]) || 0;
-        if (!perMatricola[matricola] || ts > perMatricola[matricola].ts) {
-          perMatricola[matricola] = { ts, sessione, sessionId };
-        }
-      }
-
-      const studenti = [];
-      for (const [matricola, { sessione, sessionId }] of Object.entries(perMatricola)) {
-        const eventi = sessione.eventi ? Object.values(sessione.eventi) : [];
-        const stats = calcolaStats(eventi);
-        studenti.push({ matricola, eventi, stats, sessionId });
-      }
-
-      // Ordina per rischio decrescente
-      studenti.sort((a, b) => b.stats.rischio - a.stats.rischio);
-
-      renderTabella(studenti);
-      aggiornaStatistiche(studenti);
-
-      document.getElementById('last-update').textContent =
-        'Last updated: ' + new Date().toLocaleTimeString('it-IT');
-    });
-  }
-
-  // =====================
-  // CALCOLA STATISTICHE STUDENTE
-  // =====================
-  function calcolaStats(eventi) {
-    let rischio = 0;
-    let appSwitch = 0, cambiTab = 0, incolla = 0;
-    let devtools = 0, scorciatoie = 0, touchSospetti = 0;
-    let durataMin = 0, totaleFuoriSec = 0;
-    let isMobile = false;
-    let maxSecFuori = 0;
-    let matricolaCambiata = false;
-    let tempoScaduto = false;
-
-    for (const e of eventi) {
-
-      if (e.dispositivo === 'mobile') isMobile = true;
-
-      // App switch mobile
-      if (e.type === 'app_switch') {
-        appSwitch++;
-        continue;
-      }
-
-      // Rientro — ricalcola con la nuova logica unificata
-      if (e.type === 'app_return') {
-        const sec = e.secondi_fuori || 0;
-        totaleFuoriSec += sec;
-        if (sec > maxSecFuori) maxSecFuori = sec;
-
-        // Ricalcola punteggio switch con logica unificata
-        let ps = 0;
-        if      (sec >= 60) ps = 50;
-        else if (sec >= 30) ps = 35;
-        else if (sec >= 15) ps = 20;
-        else if (sec >= 5)  ps = 8;
-        else                ps = 0;
-        rischio += ps;
-        continue;
-      }
-
-      // Paste: peso extra se testo lungo (probabile AI)
-      if (e.type === 'incolla') {
-        const len = e.lunghezza || 0;
-        rischio += len > 100 ? 50 : len > 30 ? 30 : 10;
-        incolla++;
-        continue;
-      }
-
-      if (e.type === 'devtools' && e.aperto) devtools++;
-      if (e.type === 'cambio_tab') cambiTab++;
-      if (e.type === 'scorciatoia_sospetta') scorciatoie++;
-      if (e.type === 'touch_sospetto') touchSospetti++;
-      if (e.type === 'matricola_cambiata') {
-        rischio += 40;
-        matricolaCambiata = true;
-      }
-
-      if (e.type === 'tempo_scaduto') {
-        tempoScaduto = true;
-      }
-
-      rischio += PESI[e.type] || 0;
-
-      if (e.type === 'sessione_fine' && e.durata_sec) {
-        durataMin = Math.round(e.durata_sec / 60);
-        if (e.totale_fuori_sec) totaleFuoriSec = e.totale_fuori_sec;
-      }
-    }
-
-    // Bonus switch frequenti — uguale per mobile e desktop
-    const switchTot = appSwitch + cambiTab;
-    if      (switchTot >= 5) rischio += 20;
-    else if (switchTot >= 3) rischio += 10;
-
-    // Bonus tempo fuori totale elevato
-    if      (totaleFuoriSec > 120) rischio += 25;
-    else if (totaleFuoriSec > 60)  rischio += 15;
-
-    rischio = Math.min(rischio, 100);
-
-    return {
-      rischio, appSwitch, cambiTab, incolla,
-      devtools, scorciatoie, touchSospetti,
-      durataMin, totaleFuoriSec, maxSecFuori,
-      isMobile, matricolaCambiata, tempoScaduto
+    const FIREBASE_CONFIG = {
+      apiKey:      "YOUR_API_KEY",
+      authDomain:  "quizunicas.firebaseapp.com",
+      databaseURL: "https://quizunicas-default-rtdb.firebaseio.com",
+      projectId:   "quizunicas"
     };
-  }
 
-  // =====================
-  // RENDER TABELLA
-  // =====================
-  function renderTabella(studenti) {
-    if (studenti.length === 0) {
-      document.getElementById('empty-state').style.display = 'block';
-      return;
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+
+    // ─── SHA-256 ──────────────────────────────────────────────────────
+    async function sha256(msg) {
+      const buf = await crypto.subtle.digest(
+        "SHA-256", new TextEncoder().encode(msg)
+      );
+      return Array.from(new Uint8Array(buf))
+        .map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    document.getElementById('students-table').style.display = 'table';
-    const tbody = document.getElementById('table-body');
-    tbody.innerHTML = '';
-
-    for (const s of studenti) {
-      const {
-        rischio, appSwitch, cambiTab, incolla,
-        devtools, scorciatoie, touchSospetti,
-        durataMin, totaleFuoriSec, maxSecFuori,
-        isMobile, matricolaCambiata, tempoScaduto
-      } = s.stats;
-
-      let livello, badgeClass, barColor;
-      if (rischio >= 60) {
-        livello = '🔴 HIGH'; badgeClass = 'badge-alto'; barColor = '#e05555';
-      } else if (rischio >= 25) {
-        livello = '🟡 MEDIUM'; badgeClass = 'badge-medio'; barColor = '#f0a500';
+    // ─── Auth ─────────────────────────────────────────────────────────
+    async function checkAuth() {
+      const input = document.getElementById('pwd-input').value;
+      const hash  = await sha256(input);
+      if (hash === ADMIN_HASH) {
+        document.getElementById('auth-overlay').style.display = 'none';
+        loadData();
       } else {
-        livello = '🟢 LOW'; badgeClass = 'badge-basso'; barColor = '#3dca7a';
-      }
-
-      const switchTotale = appSwitch + cambiTab;
-      const dispositivoLabel = isMobile ? '📱 Mobile' : '💻 Desktop';
-
-      const tr = document.createElement('tr');
-      tr.onclick = () => apriDetail(s);
-      tr.innerHTML = `
-        <td class="matricola-cell">${s.matricola}</td>
-        <td>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="risk-bar-bg">
-              <div class="risk-bar-fill" style="width:${rischio}%; background:${barColor}"></div>
-            </div>
-            <span style="color:${barColor}; font-weight:700; font-size:13px;">${rischio}</span>
-          </div>
-        </td>
-        <td><span class="badge ${badgeClass}">${livello}</span></td>
-        <td style="color:#aaa; font-size:12px;">${dispositivoLabel}</td>
-        <td style="color:${switchTotale>2?'#e05555':'#aaa'}">${switchTotale}</td>
-        <td style="color:${totaleFuoriSec>30?'#e05555':totaleFuoriSec>10?'#f0a500':'#aaa'}">
-          ${totaleFuoriSec > 0 ? totaleFuoriSec + 's' : '—'}
-        </td>
-        <td style="color:${maxSecFuori>15?'#e05555':'#aaa'}">
-          ${maxSecFuori > 0 ? maxSecFuori + 's' : '—'}
-        </td>
-        <td style="color:${incolla>0?'#f07000':'#aaa'}">${incolla}</td>
-        <td style="color:${touchSospetti>0?'#f07000':'#aaa'}">${touchSospetti||'—'}</td>
-        <td>${matricolaCambiata
-          ? '<span class="badge badge-alto">🚨 CHANGED</span>'
-          : '<span style="color:#3dca7a">✓ OK</span>'
-        }</td>
-        <td style="color:#aaa">${durataMin > 0 ? durataMin + ' min' : '—'}</td>
-        <td>${tempoScaduto
-          ? '<span class="badge badge-alto">⏰ EXPIRED</span>'
-          : durataMin > 0 && durataMin <= 30
-            ? '<span style="color:#3dca7a">✓ On time</span>'
-            : '<span style="color:#888">—</span>'
-        }</td>
-        <td style="color:#4f7af8; font-size:12px;">👁 View →</td>
-      `;
-      tbody.appendChild(tr);
-    }
-  }
-
-  // =====================
-  // STATISTICHE GLOBALI
-  // =====================
-  function aggiornaStatistiche(studenti) {
-    const totali = studenti.length;
-    const alto   = studenti.filter(s => s.stats.rischio >= 60).length;
-    const medio  = studenti.filter(s => s.stats.rischio >= 25 && s.stats.rischio < 60).length;
-    const basso  = studenti.filter(s => s.stats.rischio < 25).length;
-    const totPaste = studenti.reduce((acc, s) => acc + s.stats.incolla, 0);
-    const totTabs    = studenti.reduce((acc, s) => acc + s.stats.cambiTab, 0);
-
-    document.getElementById('stat-totali').textContent  = totali;
-    document.getElementById('stat-alto').textContent    = alto;
-    document.getElementById('stat-medio').textContent   = medio;
-    document.getElementById('stat-basso').textContent   = basso;
-    document.getElementById('stat-incolla').textContent = totPaste;
-    document.getElementById('stat-tabs').textContent    = totTabs;
-  }
-
-  // =====================
-  // PANNELLO DETTAGLIO
-  // =====================
-  function apriDetail(studente) {
-    const panel = document.getElementById('detail-panel');
-    document.getElementById('detail-title').textContent = 'Student ID: ' + studente.matricola;
-
-    const { rischio, cambiTab, incolla, devtools, durataMin } = studente.stats;
-    document.getElementById('detail-sub').textContent =
-      `Rischio: ${rischio}/100 · ${cambiTab} cambi tab · ${incolla} incolla · ${durataMin} min`;
-
-    const container = document.getElementById('detail-events');
-    container.innerHTML = '';
-
-    // Ordina eventi per tempo
-    const eventi = [...studente.eventi].sort((a, b) => a.elapsed_sec - b.elapsed_sec);
-
-    // Filtra solo eventi rilevanti (escludi ping e session_start)
-    const eventiRilevanti = eventi.filter(e =>
-      !['ping', 'session_start', 'finestra_focus', 'ritorno_tab'].includes(e.type)
-    );
-
-    if (eventiRilevanti.length === 0) {
-      container.innerHTML = '<p style="color:#555; font-size:13px; padding:20px 0">No suspicious events recorded.</p>';
-    } else {
-      for (const e of eventiRilevanti) {
-        const div = document.createElement('div');
-        div.className = 'event-item';
-
-        const typeClass = 'et-' + (e.type.includes('scorciatoia') ? 'scorciatoia' : e.type) || 'et-default';
-
-        let dettaglio = '';
-        if (e.type === 'incolla' && e.anteprima) dettaglio = `"${e.anteprima}..."`;
-        if (e.type === 'scorciatoia_sospetta' && e.tasto) dettaglio = e.tasto;
-        if (e.type === 'devtools') dettaglio = e.aperto ? 'Aperto' : 'Chiuso';
-
-        div.innerHTML = `
-          <span class="event-time">+${e.elapsed_sec}s</span>
-          <div>
-            <span class="event-type ${typeClass}">${e.type.replace(/_/g, ' ')}</span>
-            ${dettaglio ? `<div class="event-detail">${dettaglio}</div>` : ''}
-          </div>
-        `;
-        container.appendChild(div);
+        document.getElementById('auth-error').textContent = '❌ Password errata';
+        document.getElementById('pwd-input').value = '';
       }
     }
 
-    panel.style.display = 'block';
-  }
-
-  function chiudiDetail() {
-    document.getElementById('detail-panel').style.display = 'none';
-  }
-
-  // =====================
-  // CLEAN SESSION
-  // =====================
-  function mostraClean() {
-    document.getElementById('clean-modal').style.display = 'flex';
-  }
-
-  function nascondiClean() {
-    document.getElementById('clean-modal').style.display = 'none';
-    document.getElementById('clean-progress').style.display = 'none';
-  }
-
-  function eseguiClean() {
-    document.getElementById('clean-confirm').disabled = true;
-    document.getElementById('clean-cancel').disabled = true;
-    document.getElementById('clean-progress').style.display = 'block';
-    document.getElementById('clean-progress').textContent = 'Deleting data from Firebase...';
-
-    // Cancella tutto il nodo /sessioni
-    firebase.database().ref('sessioni').remove()
-      .then(function() {
-        document.getElementById('clean-progress').textContent = '✅ All session data deleted successfully.';
-        document.getElementById('clean-progress').style.color = '#3dca7a';
-
-        // Resetta la dashboard
-        document.getElementById('stat-totali').textContent = '0';
-        document.getElementById('stat-alto').textContent   = '0';
-        document.getElementById('stat-medio').textContent  = '0';
-        document.getElementById('stat-basso').textContent  = '0';
-        document.getElementById('stat-incolla').textContent = '0';
-        document.getElementById('stat-tabs').textContent   = '0';
-        document.getElementById('table-body').innerHTML = '';
-        document.getElementById('students-table').style.display = 'none';
-        document.getElementById('empty-state').style.display = 'block';
-        document.getElementById('last-update').textContent = 'Session cleared — ' + new Date().toLocaleTimeString();
-
-        // Chiudi modal dopo 2 secondi
-        setTimeout(function() {
-          nascondiClean();
-          document.getElementById('clean-confirm').disabled = false;
-          document.getElementById('clean-cancel').disabled = false;
-          document.getElementById('clean-progress').style.color = '#e05555';
-        }, 2000);
-      })
-      .catch(function(err) {
-        document.getElementById('clean-progress').textContent = '❌ Error: ' + err.message;
-        document.getElementById('clean-confirm').disabled = false;
-        document.getElementById('clean-cancel').disabled = false;
+    // ─── Carica dati da Firebase ──────────────────────────────────────
+    function loadData() {
+      db.ref('sessions').on('value', snap => {
+        const data = snap.val() || {};
+        renderTable(data);
+        renderStats(data);
       });
-  }
+    }
 
-  // Aggiornamento automatico ogni 60 secondi
-  setInterval(caricaDati, 60000);
-</script>
+    function renderStats(data) {
+      const sessions   = Object.values(data);
+      const total      = sessions.length;
+      const submitted  = sessions.filter(s => s.submitted || s.autoSubmit).length;
+      const fraudulent = sessions.filter(s => s.fraudEvents > 2).length;
+      document.getElementById('stats').innerHTML = [
+        ['Sessioni',   total,      '#38bdf8'],
+        ['Consegnati', submitted,  '#4ade80'],
+        ['Sospetti',   fraudulent, '#f87171']
+      ].map(([l,v,c]) => `<div class="stat">
+        <div class="stat-label">${l}</div>
+        <div class="stat-value" style="color:${c}">${v}</div>
+      </div>`).join('');
+    }
+
+    function renderTable(data) {
+      const rows = Object.entries(data)
+        .sort((a,b) => (b[1].startTime||0) - (a[1].startTime||0));
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = rows.map(([token, s], i) => {
+        const start  = s.startTime  ? new Date(s.startTime).toLocaleTimeString('it')  : '—';
+        const submit = s.submitTime ? new Date(s.submitTime).toLocaleTimeString('it') : '—';
+        const fraudCls = s.fraudEvents === 0 ? 'fraud-0'
+                       : s.fraudEvents <= 2  ? 'fraud-low' : 'fraud-high';
+        const badge = s.autoSubmit
+          ? '<span class="badge badge-auto">⏱ auto</span>'
+          : s.submitted
+            ? '<span class="badge badge-ok">✓ ok</span>'
+            : '<span class="badge badge-no">pending</span>';
+        return `<tr>
+          <td>${i+1}</td>
+          <td class="token-cell" title="${token}">${token.substring(0,18)}…</td>
+          <td>${start}</td>
+          <td>${submit}</td>
+          <td class="${fraudCls}">${s.fraudEvents || 0}</td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ─── Elimina tutti i dati (con conferma doppia) ───────────────────
+    function confirmDeleteAll() {
+      const ok = confirm(
+        "⚠️ Sei sicuro di voler eliminare TUTTE le sessioni?\nQuesta azione è irreversibile."
+      );
+      if (ok) db.ref('sessions').remove();
+    }
+  </script>
 </body>
 </html>

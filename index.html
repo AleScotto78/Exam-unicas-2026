@@ -1,286 +1,165 @@
+<!-- index.html — Landing page quiz con timer e antifrode Firebase -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz UniCassino — CyberChallenge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C++ Syntax Quiz — UniCassino</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: sans-serif;
-      background: #f0f2f5;
-    }
-
-    #warning-banner {
-      display: none;
-      background: #c0392b;
-      color: white;
-      text-align: center;
-      padding: 12px;
-      font-weight: bold;
-      font-size: 15px;
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 999;
-    }
-
-    #header {
-      background: #1a237e;
-      color: white;
-      padding: 10px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-    }
-
-    #header h1 { font-size: 15px; font-weight: 600; }
-    #header span { font-size: 13px; opacity: 0.75; }
-
-    #timer-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    #timer-display {
-      font-size: 18px;
-      font-weight: 800;
-      font-family: monospace;
-      color: #fff;
-      background: rgba(255,255,255,0.15);
-      padding: 4px 12px;
-      border-radius: 6px;
-      letter-spacing: 2px;
-    }
-
-    #timer-display.warning {
-      color: #FFD600;
-      background: rgba(255,214,0,0.2);
-      animation: pulse 1s infinite;
-    }
-
-    #timer-display.danger {
-      color: #FF5252;
-      background: rgba(255,82,82,0.2);
-      animation: pulse 0.5s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-
-    #expired-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.85);
-      z-index: 800;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #expired-card {
-      background: white;
-      border-radius: 16px;
-      padding: 40px;
-      max-width: 380px;
-      width: 90%;
-      text-align: center;
-    }
-
-    #expired-card h2 { font-size: 48px; margin-bottom: 12px; }
-
-    #expired-card h3 {
-      color: #c0392b;
-      font-size: 22px;
-      margin-bottom: 12px;
-    }
-
-    #expired-card p {
-      color: #666;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    #matricola-box {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 500;
-    }
-
-    #matricola-card {
-      background: white;
-      border-radius: 12px;
-      padding: 32px;
-      max-width: 360px;
-      width: 90%;
-      text-align: center;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-    }
-
-    #matricola-card h2 { color: #1a237e; margin-bottom: 8px; font-size: 20px; }
-    #matricola-card p  { color: #666; font-size: 13px; margin-bottom: 20px; }
-
-    #timer-info {
-      background: #e8eaf6;
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: #1a237e;
-      font-weight: 600;
-    }
-
-    #matricola-input {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1.5px solid #ccc;
-      border-radius: 8px;
-      font-size: 16px;
-      margin-bottom: 16px;
-      text-align: center;
-      letter-spacing: 2px;
-    }
-
-    #matricola-input:focus { outline: none; border-color: #1a237e; }
-
-    #matricola-btn {
-      width: 100%;
-      padding: 12px;
-      background: #1a237e;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    #matricola-btn:hover { background: #283593; }
-
-    #quiz-container { display: none; padding-top: 60px; }
-
-    #status-bar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: #1a237e;
-      color: white;
-      padding: 6px 16px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 100;
-    }
-
-    #alert-count {
-      background: #c0392b;
-      color: white;
-      border-radius: 20px;
-      padding: 2px 10px;
-      font-weight: bold;
-      font-size: 12px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0f172a;
+           color: #e2e8f0; display: flex; flex-direction: column;
+           align-items: center; justify-content: center;
+           min-height: 100vh; gap: 2rem; text-align: center; }
+    h1 { font-size: 1.6rem; }
+    #timer { font-size: 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums;
+             color: #38bdf8; letter-spacing: .05em; }
+    #timer.warning { color: #fb923c; }
+    #timer.danger  { color: #f87171; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    #start-btn { padding: .85rem 2.5rem; background: #3b82f6; border: none;
+                 border-radius: 10px; color: #fff; font-size: 1rem;
+                 font-weight: 600; cursor: pointer; transition: background .2s; }
+    #start-btn:hover { background: #2563eb; }
+    #start-btn:disabled { background: #374151; cursor: default; }
+    #status { font-size: .9rem; color: #94a3b8; min-height: 1.2em; }
+    #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92);
+               z-index: 999; flex-direction: column; align-items: center;
+               justify-content: center; gap: 1rem; }
+    #overlay.show { display: flex; }
+    #overlay h2 { font-size: 2rem; color: #f87171; }
+    #overlay p  { color: #94a3b8; }
   </style>
 </head>
 <body>
 
-  <!-- Warning banner -->
-  <div id="warning-banner">
-    ⚠️ Suspicious behaviour detected and recorded
-  </div>
+  <h1>C++ Syntax Quiz</h1>
+  <p style="color:#94a3b8">University of Cassino — 20 questions</p>
+  <div id="timer">45:00</div>
+  <button id="start-btn" onclick="startQuiz()">Start Quiz</button>
+  <p id="status"></p>
 
-  <!-- Time expired screen -->
-  <div id="expired-screen">
-    <div id="expired-card">
-      <h2>⏰</h2>
-      <h3>Time's up!</h3>
-      <p>Your 30 minutes have ended.<br>
-         If you have not submitted the form yet,<br>
-         <strong>your answers will not be accepted.</strong><br><br>
-         This session has been recorded.</p>
-    </div>
-  </div>
-
-  <!-- Student ID popup -->
-  <div id="matricola-box">
-    <div id="matricola-card">
-      <h2>UniCassino Quiz</h2>
-      <p>Enter your student ID number to begin the quiz</p>
-      <div id="timer-info">⏱ You have 30 minutes to complete the quiz</div>
-      <input
-        type="text"
-        id="matricola-input"
-        placeholder="e.g. 0123456"
-        maxlength="10"
-        autofocus
-      />
-      <button id="matricola-btn" onclick="avviaQuiz()">Start the Quiz</button>
-    </div>
-  </div>
-
-  <!-- Header with timer -->
-  <div id="header" style="display:none;">
-    <div>
-      <h1>UniCassino Quiz — CyberChallenge.IT</h1>
-      <span id="header-matricola"></span>
-    </div>
-    <div id="timer-box">
-      <span style="font-size:12px; opacity:0.75;">Time remaining:</span>
-      <span id="timer-display">30:00</span>
-    </div>
-  </div>
-
-  <!-- Quiz container -->
-  <div id="quiz-container">
-    <div style="text-align:center; margin-top: 80px; padding: 24px;">
-      <p style="font-size:17px; margin-bottom: 10px; color:#333;">
-        Click the button below to open the quiz.
-      </p>
-      <p style="font-size:13px; color:#e53935; font-weight:600; margin-bottom: 8px;">
-        ⚠️ Do not close this tab — monitoring is active.
-      </p>
-      <p style="font-size:13px; color:#e53935; font-weight:600; margin-bottom: 28px;">
-        ⏱ You have 30 minutes from the start to submit the form.
-      </p>
-      <a id="quiz-link"
-         href="#"
-         target="_blank"
-         style="background:#1a237e; color:white; padding:16px 40px; border-radius:10px;
-                font-size:17px; text-decoration:none; font-weight:bold; display:inline-block;">
-        ▶ Open the Quiz
-      </a>
-      <p style="margin-top:24px; color:#c0392b; font-size:13px; font-weight:600;">
-        ⚠️ Your Student ID is filled automatically — do NOT change it in the form.
-      </p>
-      <p style="margin-top:8px; color:#999; font-size:12px;">
-        Only First Name and Last Name fields need to be filled manually.
-      </p>
-    </div>
-  </div>
-
-  <!-- Status bar -->
-  <div id="status-bar" style="display:none;">
-    <span id="status-text">Monitoring active</span>
-    <span>Alerts: <span id="alert-count">0</span></span>
+  <div id="overlay">
+    <h2>⏱ Time's up!</h2>
+    <p>Your quiz has been automatically submitted.</p>
+    <p>You may close this window.</p>
   </div>
 
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
-  <!-- Config and monitor -->
-  <script src="firebase-config.js"></script>
-  <script src="monitor.js"></script>
+  <script>
+    // ─── CONFIGURAZIONE ──────────────────────────────────────────────
+    const CONFIG = {
+      FORM_BASE_URL: "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform",
+      ENTRY_TOKEN:   "entry.XXXXXXXXX",  // ID campo token nel prefill URL
+      QUIZ_DURATION_SEC: 45 * 60,        // 45 minuti
+      FIREBASE: {
+        apiKey:      "YOUR_API_KEY",
+        authDomain:  "quizunicas.firebaseapp.com",
+        databaseURL: "https://quizunicas-default-rtdb.firebaseio.com",
+        projectId:   "quizunicas",
+      }
+    };
+    // ─────────────────────────────────────────────────────────────────
 
+    firebase.initializeApp(CONFIG.FIREBASE);
+    const db = firebase.database();
+
+    // Token univoco per sessione studente
+    let token = sessionStorage.getItem('quizToken');
+    if (!token) {
+      token = crypto.randomUUID();
+      sessionStorage.setItem('quizToken', token);
+    }
+
+    let timerInterval = null;
+    let secondsLeft = CONFIG.QUIZ_DURATION_SEC;
+    let fraudCount = 0;
+    let quizTab = null;
+    let started = false;
+
+    // ─── SHA-256 ─────────────────────────────────────────────────────
+    async function sha256(msg) {
+      const buf = await crypto.subtle.digest(
+        "SHA-256", new TextEncoder().encode(msg)
+      );
+      return Array.from(new Uint8Array(buf))
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // ─── Avvio quiz ───────────────────────────────────────────────────
+    async function startQuiz() {
+      document.getElementById('start-btn').disabled = true;
+      started = true;
+
+      const tokenHash = await sha256(token);
+
+      await db.ref(`sessions/${token}`).set({
+        tokenHash,
+        startTime:   Date.now(),
+        fraudEvents: 0,
+        fraudLog:    {},
+        submitted:   false,
+        autoSubmit:  false
+      });
+
+      setStatus('✅ Session started. The quiz will open in a new tab.');
+
+      const url = `${CONFIG.FORM_BASE_URL}?${CONFIG.ENTRY_TOKEN}=${token}`;
+      quizTab = window.open(url, '_blank');
+
+      startTimer();
+      watchFraud();
+    }
+
+    // ─── Timer ────────────────────────────────────────────────────────
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerDisplay();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          autoSubmit();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timer');
+      const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+      const s = (secondsLeft % 60).toString().padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+      el.className = secondsLeft <= 60 ? 'danger'
+                   : secondsLeft <= 300 ? 'warning' : '';
+    }
+
+    // ─── Auto-submit allo scadere del tempo ──────────────────────────
+    async function autoSubmit() {
+      await db.ref(`sessions/${token}`).update({
+        autoSubmit: true,
+        submitTime: Date.now()
+      });
+      if (quizTab && !quizTab.closed) quizTab.close();
+      document.getElementById('overlay').classList.add('show');
+    }
+
+    // ─── Antifrode: tab switch ────────────────────────────────────────
+    function watchFraud() {
+      document.addEventListener('visibilitychange', () => {
+        if (!started || document.hidden) return;
+        fraudCount++;
+        const ref = db.ref(`sessions/${token}`);
+        ref.update({ fraudEvents: fraudCount });
+        ref.child('fraudLog').push({ type: 'tab_return', time: Date.now() });
+        setStatus(`⚠️ Tab switch detected (${fraudCount})`);
+      });
+    }
+
+    function setStatus(msg) {
+      document.getElementById('status').textContent = msg;
+    }
+  </script>
 </body>
 </html>
